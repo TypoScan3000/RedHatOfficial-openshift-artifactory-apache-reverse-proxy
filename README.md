@@ -3,13 +3,13 @@ This repository contains instructions and resources for creating an Apache Rever
 This is based on the steps outlined in https://www.jfrog.com/confluence/display/RTF/Configuring+a+Reverse+Proxy, only this does as much of the work for you as possible.
 
 ## Note about NGINX
-Artifactory leans towards using NGIX rather then Apache for the reverse proxy, but after many days of troubleshooting we could not get NGINX reverse proxy working properly while sitting behind the OpenShift routers (HAProxy). With that in mind we opted for this Apache Reverse Proxy aproach.
+Artifactory leans towards using NGIX rather than Apache for the reverse proxy, but after many days of troubleshooting we could not get NGINX reverse proxy working properly while sitting behind the OpenShift routers (HAProxy). With that in mind we opted for this Apache Reverse Proxy approach.
 
 ## Instructions
 
 Instructions for setting up the Artifactory Apache Reverse Proxy.
 
-### Prerequistes
+### Prerequisites
 
 1. Deploy Artifactory to OpenShift
    * Some helpful information for doing that can be found here, https://github.com/RHsyseng/artifactory-on-openshift/
@@ -37,9 +37,9 @@ Artifactory will generate a pretty good configuration base for Apache Reverse Pr
    * Use HTTPS: `YES` (check)
    * HTTPS Port: `8443`
    * SSL Key Path: `/etc/ssl/tls.key`
-     * the key will be mounted as a secret to this locaiton, so don't change it
+     * the key will be mounted as a secret to this location, so don't change it
    * SSL Certificate Path: `/etc/ssl/tls.crt`
-     * the certificate will be mounted as a secret to this locaiton, so don't change it
+     * the certificate will be mounted as a secret to this location, so don't change it
 5. Save
 6. Download, save as `artifactory-proxy.conf` 
 7. Optional: put in better logging and time out
@@ -78,7 +78,7 @@ The S2I build of the Apache Reverse Proxy requires that the generated Apache con
 6. Optional: tag the repo
 
 ### Generate the Wildcard Certificate for use by the Reverse Proxy
-The Apache Reverse Proxy will be serving multiple endpoints all based on the __Server Name Experssion__ from the __HTTP Settings__ page. Therefore a wildcard certificate to match that expression will be needed. Be sure the signing request and public/private key include the wildcard FQDN in both the primary and SAN.
+The Apache Reverse Proxy will be serving multiple endpoints all based on the __Server Name Expression__ from the __HTTP Settings__ page. Therefore a wildcard certificate to match that expression will be needed. Be sure the signing request and public/private key include the wildcard FQDN in both the primary and SAN.
 
 ### Deploy the Artifactory Apache Reverse Proxy
 
@@ -100,22 +100,22 @@ The Apache Reverse Proxy will be serving multiple endpoints all based on the __S
 10. Configuration
     1. Git Repository URL: the URL created in the __Source Control the Apache Reverse Proxy Configuration__ section
     2. Git Reference: change this from master if you created a tag, recommended
-    3. Git Context Directory: if you followed these instructions exactly, you can leave this blank, but if you put the `httpd-cfg/artifactory-proxy.conf` somewhere other then the root of the project you will need to change this.
+    3. Git Context Directory: if you followed these instructions exactly, you can leave this blank, but if you put the `httpd-cfg/artifactory-proxy.conf` somewhere other than the root of the project you will need to change this.
     4. TLS Certificate: public certificate generated in __Generate the Wildcard Certificate for use by the Reverse Proxy__
     5. TLS Key: private certificate generated in __Generate the Wildcard Certificate for use by the Reverse Proxy__
     6. Create
 
 ### Configure Routes per Artifactory Service
-For each service you want to route through the reverse proxy, you will need to create an OpenShift route for that service. For example, one for the docker registery, another for the NPM regisetery, etc.
+For each service you want to route through the reverse proxy, you will need to create an OpenShift route for that service. For example, one for the docker registry, another for the NPM registry, etc.
 
-You would follow these steps for each service to expose, for instance each docker registery to expose.
+You would follow these steps for each service to expose, for instance each docker registry to expose.
 
 1. OpenShift -> My Projects -> artifactory
 2. Applications -> Routes
 3. Create Route
    * Name: ex: `artifactory-docker`
    * Hostname: ex: `docker.artifactory.apps.example.org`
-     * this value should be based on the exposed service from Artifactory and the __Server Name Expresion__
+     * this value should be based on the exposed service from Artifactory and the __Server Name Expression__
    * Path: `/`
    * Service: `artifactory-apache-reverse-proxy`
    * Target Port: `8443 -> 8443 (TCP)`
